@@ -830,6 +830,8 @@ public class TOTPAuthenticatorTest {
         when(authenticatorConfig.getParameterMap()).thenReturn(parameterMap);
 
         ArgumentCaptor<String> captor = ArgumentCaptor.forClass(String.class);
+        when(TOTPUtil.getAuthenticatedUser(authenticationContext)).thenReturn(authenticatedUser);
+        when(TOTPUtil.getTOTPLoginPage(any(AuthenticationContext.class))).thenCallRealMethod();
 
         totpAuthenticator.initiateAuthenticationRequest(httpServletRequest, httpServletResponse, authenticationContext);
 
