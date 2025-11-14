@@ -116,6 +116,7 @@ public abstract class TOTPAuthenticatorConstants {
 	public static final String UNLOCK_TIME = "unlockTime";
 	public static final String LOCKED_REASON = "lockedReason";
 	public static final String PREVENT_TOTP_CODE_REUSE = "PreventTOTPCodeReuse";
+    public static final String REMAINING_ATTEMPTS = "remainingAttempts";
 
 	// This constant has been defined in FrameworkConstants class in framework repo as well. Hence, when changing this
 	// value make sure to change it there as well.
