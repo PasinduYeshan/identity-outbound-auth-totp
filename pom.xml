@@ -17,7 +17,7 @@
     <groupId>org.wso2.carbon.extension.identity.authenticator.outbound.totp</groupId>
     <artifactId>identity-outbound-auth-totp</artifactId>
     <packaging>pom</packaging>
-    <version>3.3.41.1-SNAPSHOT</version>
+    <version>3.3.41.1</version>
     <name>WSO2 Carbon Extension - Platform Aggregator Pom</name>
     <url>http://wso2.org</url>
     <parent>
@@ -34,7 +34,8 @@
         <url>https://github.com/wso2-support/identity-outbound-auth-totp.git</url>
         <developerConnection>scm:git:https://github.com/wso2-support/identity-outbound-auth-totp.git</developerConnection>
         
-    </scm>
+      <tag>v3.3.41.1</tag>
+  </scm>
     <dependencyManagement>
         <dependencies>
             <dependency>
