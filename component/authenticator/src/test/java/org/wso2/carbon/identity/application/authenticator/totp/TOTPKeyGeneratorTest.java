@@ -68,6 +68,7 @@ public class TOTPKeyGeneratorTest {
         String username = "admin";
         when(TOTPUtil.getUserRealm(anyString())).thenReturn(userRealm);
         when(TOTPUtil.getTOTPIssuerDisplayName(anyString(), any())).thenReturn("carbon.super");
+        when(TOTPUtil.getTOTPDisplayUsername(anyString())).thenReturn(username);
         claims.put(TOTPAuthenticatorConstants.SECRET_KEY_CLAIM_URL, "AnySecretKey");
         when(userRealm.getUserStoreManager()).thenReturn(userStoreManager);
         when(userStoreManager.getUserClaimValues(MultitenantUtils.getTenantAwareUsername(username), new String[] {
