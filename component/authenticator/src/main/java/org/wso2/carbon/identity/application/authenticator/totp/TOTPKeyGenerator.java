@@ -34,6 +34,8 @@ import org.wso2.carbon.user.api.UserRealm;
 import org.wso2.carbon.user.api.UserStoreException;
 import org.wso2.carbon.utils.multitenancy.MultitenantUtils;
 
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -129,8 +131,8 @@ public class TOTPKeyGenerator {
                     displayUsername = getTOTPIssuerDisplayNameForFederatedUser(context, displayUsername);
                 }
                 String qrCodeURL =
-                        "otpauth://totp/" + issuer + ":" + displayUsername + "?secret=" + String.valueOf(secretKey) +
-                                "&issuer=" + issuer + "&period=" + timeStep;
+                        "otpauth://totp/" + issuer + ":" + URLEncoder.encode(displayUsername, "UTF-8")
+                                + "?secret=" + String.valueOf(secretKey) + "&issuer=" + issuer + "&period=" + timeStep;
                 encodedQRCodeURL = Base64.encodeBase64String(qrCodeURL.getBytes());
                 claims.put(TOTPAuthenticatorConstants.QR_CODE_CLAIM_URL, encodedQRCodeURL);
             }
@@ -143,6 +145,8 @@ public class TOTPKeyGenerator {
         } catch (AuthenticationFailedException e) {
             throw new TOTPException(
                     "TOTPKeyGenerator cannot find the property value for encoding method", e);
+        } catch (UnsupportedEncodingException e) {
+            throw new TOTPException("TOTPKeyGenerator failed to URL encode the username", e);
         }
         return claims;
     }
@@ -200,13 +204,15 @@ public class TOTPKeyGenerator {
                 displayUsername = getTOTPIssuerDisplayNameForFederatedUser(context, displayUsername);
             }
             String qrCodeURL =
-                    "otpauth://totp/" + issuer + ":" + displayUsername + "?secret=" + secretKey + "&issuer=" +
-                            issuer + "&period=" + timeStep;
+                    "otpauth://totp/" + issuer + ":" + URLEncoder.encode(displayUsername, "UTF-8") + "?secret="
+                            + secretKey + "&issuer=" + issuer + "&period=" + timeStep;
             encodedQRCodeURL = Base64.encodeBase64String(qrCodeURL.getBytes());
             claims.put(TOTPAuthenticatorConstants.QR_CODE_CLAIM_URL, encodedQRCodeURL);
         } catch (AuthenticationFailedException e) {
             throw new TOTPException(
                     "TOTPKeyGenerator cannot find the property value for encoding method", e);
+        } catch (UnsupportedEncodingException e) {
+            throw new TOTPException("TOTPKeyGenerator failed to URL encode the username", e);
         }
         return claims;
     }
