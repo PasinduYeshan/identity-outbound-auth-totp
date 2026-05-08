@@ -475,17 +475,39 @@ public class TOTPAuthenticatorTest {
         Assert.assertEquals(status, AuthenticatorFlowStatus.INCOMPLETE);
     }
 
-    @Test(description = "Test case for isTOTPEnabledForLocalUser with TOTP enabled user ")
+    @Test(description = "Test case for isSecretKeyExistForUser when secret key claim is present.")
     public void testIsTOTPEnabledForLocalUser() throws Exception {
 
-        when(TOTPUtil.getUserRealm(anyString())).thenReturn(userRealm);
-        when(userRealm.getUserStoreManager()).thenReturn(userStoreManager);
         String username = "admin";
+        String tenantAwareUsername = MultitenantUtils.getTenantAwareUsername(username);
         Map<String, String> claims = new HashMap<>();
         claims.put(TOTPAuthenticatorConstants.SECRET_KEY_CLAIM_URL, "AnySecretKey");
-        userStoreManager.setUserClaimValues(MultitenantUtils.getTenantAwareUsername(username), claims, null);
-        Whitebox.invokeMethod(totpAuthenticator, "isSecretKeyExistForUser", "admin");
+        when(TOTPUtil.getUserRealm(anyString())).thenReturn(userRealm);
+        when(userRealm.getUserStoreManager()).thenReturn(userStoreManager);
+        when(userStoreManager.getUserClaimValues(tenantAwareUsername,
+                new String[]{TOTPAuthenticatorConstants.SECRET_KEY_CLAIM_URL}, null)).thenReturn(claims);
+
+        boolean result = Whitebox.invokeMethod(totpAuthenticator, "isSecretKeyExistForUser",
+                username, TOTPAuthenticatorConstants.SECRET_KEY_CLAIM_URL);
+        Assert.assertTrue(result, "Expected isSecretKeyExistForUser to return true when claim is set.");
     }
+
+    @Test(description = "Test case for isSecretKeyExistForUser when secret key claim is absent.")
+    public void testIsTOTPEnabledForLocalUserWithoutSecretKey() throws Exception {
+
+        String username = "admin";
+        String tenantAwareUsername = MultitenantUtils.getTenantAwareUsername(username);
+        when(TOTPUtil.getUserRealm(anyString())).thenReturn(userRealm);
+        when(userRealm.getUserStoreManager()).thenReturn(userStoreManager);
+        when(userStoreManager.getUserClaimValues(tenantAwareUsername,
+                new String[]{TOTPAuthenticatorConstants.SECRET_KEY_CLAIM_URL}, null))
+                .thenReturn(new HashMap<>());
+
+        boolean result = Whitebox.invokeMethod(totpAuthenticator, "isSecretKeyExistForUser",
+                username, TOTPAuthenticatorConstants.SECRET_KEY_CLAIM_URL);
+        Assert.assertFalse(result, "Expected isSecretKeyExistForUser to return false when claim is absent.");
+    }
+
 
     @Test(description = "Test case for initiateAuthenticationRequest() method when authenticated user is null",
             expectedExceptions = {AuthenticationFailedException.class})
